@@ -8,8 +8,8 @@
     "status": "skipped"
   },
   "339:Testo:0": {
-    "error": "Facebook API 400: {\"error\":{\"message\":\"(#100) The global id 100063784668678 is not allowed for this call\",\"type\":\"OAuthException\",\"code\":100,\"fbtrace_id\":\"AUkzwMOL88tTCq_HePWOzbd\"}}",
-    "last_attempt": "2026-12-05T12:20:48+00:00",
+    "error": "Facebook API 400: {\"error\":{\"message\":\"(#100) The global id 100063784668678 is not allowed for this call\",\"type\":\"OAuthException\",\"code\":100,\"fbtrace_id\":\"AXiYUb7UyQG3k4ZSaBFkFm9\"}}",
+    "last_attempt": "2026-12-05T12:50:49+00:00",
     "status": "failed"
   }
 }
