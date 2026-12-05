@@ -157,7 +157,10 @@ def _publish_row(tag, key, row, occ, resolver, fb, state, now, notify):
 
 
 def _fail(tag, key, state, now, error, notify, day):
-    state.set(key, status="failed", error=error, last_attempt=_iso(now))
+    # dettaglio completo nel log di GitHub Actions; lo stato resta leggibile
+    print(f"[{tag}] FALLITO giorno {day}: {error}")
+    state.set(key, status="failed", error="errore di pubblicazione: vedi log di GitHub Actions",
+              last_attempt=_iso(now))
     _alert(notify, f"[{tag}] FALLITO giorno {day}: {error}")
     return "failed"
 
