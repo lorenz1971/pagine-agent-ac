@@ -8,8 +8,9 @@
     "status": "skipped"
   },
   "339:Testo:0": {
-    "error": "errore di pubblicazione: vedi log di GitHub Actions",
-    "last_attempt": "2026-12-05T18:20:52+00:00",
-    "status": "failed"
+    "error": "",
+    "last_attempt": "2026-12-05T18:50:55+00:00",
+    "post_id": "414252115415348_1774534851349320",
+    "status": "published"
   }
 }
