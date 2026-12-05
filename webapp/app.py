@@ -403,14 +403,18 @@ def create_app(pages, registry_for, state_store, timezone="Europe/Rome",
         return RedirectResponse(f"/p/{tag}?giorno={giorno}", status_code=303)
 
     @app.get("/p/{tag}/riga/{index}", response_class=HTMLResponse)
-    def edit_form(tag: str, index: int, giorno: int = 0, _=Depends(require_auth)):
+    def edit_form(tag: str, index: int, request: Request, giorno: int = 0, _=Depends(require_auth)):
         page = page_or_404(tag)
         header, rows, _md5 = load_registry(page)
         row = find_row(rows, index)
         day = giorno or row.day
+        can_write = getattr(request.state, "role", "admin") != "guest"
+        current_tipo = row.get("TIPO")
+        tipo_options = "".join(
+            f'<option value="{t}"{" selected" if t == current_tipo else ""}>{t}</option>' for t in TIPI)
+        inputs = [f'<p><label>TIPO<br><select name="TIPO">{tipo_options}</select></label></p>']
         fields = [("ORA", "Ora (HH:MM)"), ("TESTO", "Testo"), ("HASHTAGS", "Hashtag"),
                   ("LINK NEL PRIMO COMMENTO", "Link nel primo commento")]
-        inputs = []
         for name, label in fields:
             value = row.get(name)
             if name == "TESTO":
@@ -422,14 +426,26 @@ def create_app(pages, registry_for, state_store, timezone="Europe/Rome",
                 f'<form method="post" action="/p/{h(tag)}/riga/{index}">'
                 f'<input type="hidden" name="giorno" value="{day}">'
                 + "".join(inputs) + '<button>Salva</button></form>')
+        if can_write and row.kind in UPLOAD_FOLDERS:
+            accept = ",".join(UPLOAD_FOLDERS[row.kind][1])
+            form += (f'<h2>Media</h2>'
+                     f'<form method="post" action="/p/{h(tag)}/riga/{index}/media" '
+                     f'enctype="multipart/form-data">'
+                     f'<input type="hidden" name="giorno" value="{day}">'
+                     f'<input type="file" name="file" accept="{accept}" required> '
+                     f'<button>Carica e collega</button><br><small class="mut">'
+                     f'max 15 MB · il nome del file viene scelto dal sistema · '
+                     f'salva prima il TIPO se lo cambi</small></form>')
         return page_html(f"{tag} riga {index}", form, theme=tag)
 
     @app.post("/p/{tag}/riga/{index}")
     def edit_save(tag: str, index: int, giorno: int = Form(...),
-                  ORA: str = Form(""), TESTO: str = Form(""), HASHTAGS: str = Form(""),
-                  LINK: str = Form("", alias="LINK NEL PRIMO COMMENTO"),
+                  TIPO: str = Form(""), ORA: str = Form(""), TESTO: str = Form(""),
+                  HASHTAGS: str = Form(""), LINK: str = Form("", alias="LINK NEL PRIMO COMMENTO"),
                   _=Depends(require_write)):
         page = page_or_404(tag)
+        if TIPO and TIPO not in TIPI:
+            raise HTTPException(status_code=400, detail="TIPO deve essere Post, Video o Testo")
         if ORA:
             try:
                 datetime.strptime(ORA, "%H:%M")
@@ -438,6 +454,8 @@ def create_app(pages, registry_for, state_store, timezone="Europe/Rome",
         try:
             header, rows, md5 = load_registry(page)
             row = find_row(rows, index)
+            if TIPO:
+                row.data["TIPO"] = TIPO
             if ORA:
                 row.data["ORA"] = ORA
             row.data["TESTO"] = TESTO
