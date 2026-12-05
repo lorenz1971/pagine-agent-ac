@@ -2,9 +2,5 @@
   "338:Testo:0": {
     "error": "Orario superato di 75 min: saltato",
     "status": "skipped"
-  },
-  "339:Post:0": {
-    "error": "Media mancante per Post giorno 339",
-    "status": "skipped"
   }
 }
