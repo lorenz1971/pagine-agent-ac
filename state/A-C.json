@@ -2,5 +2,9 @@
   "338:Testo:0": {
     "error": "Orario superato di 75 min: saltato",
     "status": "skipped"
+  },
+  "339:Post:0": {
+    "error": "Orario superato di 31 min: saltato",
+    "status": "skipped"
   }
 }
