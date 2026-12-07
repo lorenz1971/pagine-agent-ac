@@ -47,3 +47,26 @@ jobs:
             git pull --rebase
             git push
           fi
+
+  # Il timer di GitHub fa partire pagine-agent (SdS, CdL, RdP) solo poche volte al giorno.
+  # Questo repo invece parte ogni 10 minuti: a ogni giro avvia anche pagine-agent.
+  # Serve il secret PAGINE_AGENT_DISPATCH (token fine-grained, repo pagine-agent, Actions: read and write).
+  sveglia-pagine-agent:
+    runs-on: ubuntu-latest
+    timeout-minutes: 2
+    steps:
+      - name: Avvia pagine-agent
+        env:
+          TOKEN: ${{ secrets.PAGINE_AGENT_DISPATCH }}
+        run: |
+          if [ -z "$TOKEN" ]; then
+            echo "Secret PAGINE_AGENT_DISPATCH mancante: pagine-agent non avviato"
+            exit 0
+          fi
+          code=$(curl -s -o /tmp/out -w '%{http_code}' -X POST \
+            -H "Authorization: Bearer $TOKEN" \
+            -H "Accept: application/vnd.github+json" \
+            https://api.github.com/repos/lorenz1971/pagine-agent/actions/workflows/publish.yml/dispatches \
+            -d '{"ref":"main"}')
+          echo "Risposta GitHub: $code"
+          if [ "$code" != "204" ]; then cat /tmp/out; exit 1; fi
