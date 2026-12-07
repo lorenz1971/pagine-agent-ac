@@ -30,6 +30,7 @@ jobs:
         env:
           GDRIVE_SA_JSON: ${{ secrets.GDRIVE_SA_JSON }}
           FB_TOKEN_AC: ${{ secrets.FB_TOKEN_AC }}
+          THREADS_TOKEN_AC: ${{ secrets.THREADS_TOKEN_AC }}
           TELEGRAM_BOT_TOKEN: ${{ secrets.TELEGRAM_BOT_TOKEN }}
           TELEGRAM_CHAT_ID: ${{ secrets.TELEGRAM_CHAT_ID }}
           NTFY_TOPIC: ${{ secrets.NTFY_TOPIC }}
