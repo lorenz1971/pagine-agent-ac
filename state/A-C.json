@@ -18,10 +18,5 @@
     "last_attempt": "2026-12-06T18:01:20+00:00",
     "post_id": "414252115415348_1775790704557068",
     "status": "published"
-  },
-  "341:Post:0": {
-    "error": "errore di pubblicazione: vedi log di GitHub Actions",
-    "last_attempt": "2026-12-07T20:50:46+00:00",
-    "status": "failed"
   }
 }
